@@ -7,7 +7,7 @@ exports.getLogin = (req, res) => {
 
 exports.postLogin = async (req, res) => {
     const {username, password} = req.body;
-    const admin = await Admin.findone({username});
+    const admin = await Admin.findOne({username});
 
     if (!admin || !(await admin.comparePassword(password))){
         return res.render('login', {error: "Invalid credentials"});
@@ -18,8 +18,13 @@ exports.postLogin = async (req, res) => {
 };
 
 exports.getDashboard = async (req, res) => {
-    const users = await User.find();
-    res.render('dashboard', {users});
+    try {
+        const users = await User.find();
+        res.render('dashboard', {users});
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Server Error");
+    }
 };
 
 exports.logout = (req, res) => {
